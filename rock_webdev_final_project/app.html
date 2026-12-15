@@ -13,7 +13,7 @@ h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1;letter-spacing:-.06em;margin
 label{display:block;font-weight:bold;font-size:.86rem;margin:16px 0 7px}select,input{width:100%;padding:12px;border:1px solid #ccd8cf;border-radius:7px;background:white;font-size:1rem;color:var(--ink)}
 button{border:0;border-radius:7px;padding:12px 16px;background:var(--green);color:white;font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.12)}button.secondary{background:#e8f0e9;color:var(--green)}.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
 .session-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-head h2{margin:0;font-size:1.25rem}.pill{background:var(--mint);color:var(--green);padding:5px 9px;border-radius:30px;font-size:.72rem;font-weight:bold}
-.drill{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #e9eee8}.number{width:32px;height:32px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:bold;color:var(--green)}.drill strong{display:block}.drill small{color:var(--muted)}.remove{background:transparent;color:#8a5144;padding:6px}
+.drill{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #e9eee8}.number{width:32px;height:32px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:bold;color:var(--green)}.drill strong{display:block}.drill small{color:var(--muted)}.remove{background:transparent;color:#8a5144;padding:6px}.move{background:#e8f0e9;color:var(--green);padding:5px 8px;margin-left:4px}.move:disabled{opacity:.35;cursor:not-allowed}
 .empty{padding:45px 10px;text-align:center;color:var(--muted)}.tip{margin-top:18px;background:#f0f5ed;padding:14px;border-radius:8px;color:#536b5b;font-size:.85rem}
 footer{text-align:center;color:#7a8980;padding:35px;font-size:.8rem}
 @media(max-width:760px){.layout{grid-template-columns:1fr}header{gap:15px;flex-wrap:wrap}}
@@ -60,7 +60,7 @@ function render(){
  if(!current.length){drills.innerHTML='<div class="empty">Your session is clear.<br>Generate a plan to get started.</div>';}
  current.forEach((d,i)=>{
   const el=document.createElement('div');el.className='drill';
-  el.innerHTML=`<span class="number">${i+1}</span><div><strong>${escapeHTML(d[0])}</strong><small>${escapeHTML(d[2])}</small></div><div><strong>${d[1]}m</strong><button class="remove" aria-label="Remove ${escapeHTML(d[0])}" data-remove="${i}">×</button></div>`;
+  el.innerHTML=`<span class="number">${i+1}</span><div><strong>${escapeHTML(d[0])}</strong><small>${escapeHTML(d[2])}</small></div><div><strong>${d[1]}m</strong><div><button class="move" aria-label="Move ${escapeHTML(d[0])} up" data-move="up" data-index="${i}" ${i===0?"disabled":""}>↑</button><button class="move" aria-label="Move ${escapeHTML(d[0])} down" data-move="down" data-index="${i}" ${i===current.length-1?"disabled":""}>↓</button><button class="remove" aria-label="Remove ${escapeHTML(d[0])}" data-remove="${i}">×</button></div></div>`;
   drills.appendChild(el);
  });
  document.getElementById('total').textContent=current.reduce((s,d)=>s+d[1],0)+' MIN';
@@ -78,7 +78,12 @@ function generate(){
 document.getElementById('generate').addEventListener('click',generate);
 document.getElementById('reset').addEventListener('click',()=>{current=[];document.getElementById('status').textContent='Session cleared.';render();});
 document.getElementById('add').addEventListener('click',()=>{const name=prompt('Name this drill:');if(name&&name.trim()){current.push([name.trim(),10,'Custom drill. Add coach-approved details to your notes.']);render();document.getElementById('status').textContent='Custom drill added.';}});
-drills.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b){current.splice(Number(b.dataset.remove),1);render();}});
+drills.addEventListener('click',e=>{
+ const removeButton=e.target.closest('[data-remove]');
+ if(removeButton){current.splice(Number(removeButton.dataset.remove),1);render();return;}
+ const moveButton=e.target.closest('[data-move]');
+ if(moveButton){const i=Number(moveButton.dataset.index);const j=moveButton.dataset.move==='up'?i-1:i+1;if(j>=0&&j<current.length){[current[i],current[j]]=[current[j],current[i]];render();document.getElementById('status').textContent='Drill order updated.';}}
+});
 document.getElementById('copy').addEventListener('click',async()=>{
  const title=document.getElementById('event').value+' · '+document.getElementById('focus').selectedOptions[0].text;
  const content=title+'\nTotal: '+current.reduce((s,d)=>s+d[1],0)+' minutes\n\n'+current.map((d,i)=>(i+1)+'. '+d[0]+' ('+d[1]+' min)\n   '+d[2]).join('\n');
