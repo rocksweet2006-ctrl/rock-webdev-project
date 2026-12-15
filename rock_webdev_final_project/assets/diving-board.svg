@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 520" role="img" aria-labelledby="title desc">
+<title id="title">Diver above a springboard</title><desc id="desc">A stylized illustration of a diver in the air above a springboard and a turquoise pool.</desc>
+<defs><linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#75c8b8"/><stop offset="1" stop-color="#1e6e78"/></linearGradient></defs>
+<rect width="900" height="520" rx="18" fill="#dcebe1"/><path d="M0 360 Q190 330 370 365 T900 350 V520 H0Z" fill="url(#water)"/>
+<path d="M0 402 Q150 380 300 404 T600 401 T900 398" fill="none" stroke="#c7f0df" stroke-width="5" opacity=".7"/>
+<path d="M95 340 L710 340 L710 360 L95 360Z" fill="#f0a36e"/><path d="M145 360 L180 480 L205 480 L190 360Z" fill="#285d5b"/><path d="M620 360 L600 480 L625 480 L655 360Z" fill="#285d5b"/>
+<g fill="#173f48" stroke="#173f48" stroke-linecap="round" stroke-width="17"><circle cx="470" cy="105" r="25" stroke="none"/><path d="M468 137 Q445 180 420 218"/><path d="M453 163 L390 135"/><path d="M453 163 L515 128"/><path d="M420 218 L365 260"/><path d="M420 218 L470 266"/></g>
+<path d="M385 128 Q430 100 478 126" fill="none" stroke="#f0a36e" stroke-width="10" stroke-linecap="round"/>
+<g fill="none" stroke="#fff" stroke-width="4" opacity=".7"><path d="M745 110 q28 -18 56 0"/><path d="M760 135 q28 -18 56 0"/><path d="M90 120 q28 -18 56 0"/></g>
+<text x="65" y="70" font-family="Arial,sans-serif" font-size="20" letter-spacing="5" fill="#285d5b">AIR AWARENESS / CONTROL / FLOW</text>
+</svg>

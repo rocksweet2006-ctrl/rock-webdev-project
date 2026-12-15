@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dive Day | Training Session Builder</title>
+<style>
+:root{--ink:#162b29;--green:#1d5146;--mint:#d9eee4;--lime:#c6df91;--paper:#f5f5ef;--muted:#667a71}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,sans-serif;line-height:1.5}
+header{background:var(--green);color:white;padding:22px max(6vw,22px);display:flex;justify-content:space-between;align-items:center}header a{color:var(--lime);text-decoration:none;font-size:.85rem;font-weight:bold}
+main{max-width:1050px;margin:55px auto;padding:0 22px}.eyebrow{text-transform:uppercase;letter-spacing:.16em;font-size:.68rem;font-weight:bold;color:#6b9277}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);line-height:1;letter-spacing:-.06em;margin:10px 0 15px}.lead{max-width:650px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:.85fr 1.15fr;gap:22px;margin-top:35px}.panel{background:white;border:1px solid #e1e7df;border-radius:12px;padding:25px;box-shadow:0 12px 35px #193e2b0a}
+label{display:block;font-weight:bold;font-size:.86rem;margin:16px 0 7px}select,input{width:100%;padding:12px;border:1px solid #ccd8cf;border-radius:7px;background:white;font-size:1rem;color:var(--ink)}
+button{border:0;border-radius:7px;padding:12px 16px;background:var(--green);color:white;font-weight:bold;cursor:pointer}button:hover{filter:brightness(1.12)}button.secondary{background:#e8f0e9;color:var(--green)}.button-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+.session-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.session-head h2{margin:0;font-size:1.25rem}.pill{background:var(--mint);color:var(--green);padding:5px 9px;border-radius:30px;font-size:.72rem;font-weight:bold}
+.drill{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid #e9eee8}.number{width:32px;height:32px;border-radius:50%;background:var(--mint);display:grid;place-items:center;font-weight:bold;color:var(--green)}.drill strong{display:block}.drill small{color:var(--muted)}.remove{background:transparent;color:#8a5144;padding:6px}
+.empty{padding:45px 10px;text-align:center;color:var(--muted)}.tip{margin-top:18px;background:#f0f5ed;padding:14px;border-radius:8px;color:#536b5b;font-size:.85rem}
+footer{text-align:center;color:#7a8980;padding:35px;font-size:.8rem}
+@media(max-width:760px){.layout{grid-template-columns:1fr}header{gap:15px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><strong>DIVE DAY / SESSION LAB</strong><a href="scratch.html">← Back to diving page</a></header>
+<main>
+<p class="eyebrow">A MINI TRAINING PLANNER</p>
+<h1>Build a better<br>practice.</h1>
+<p class="lead">Create a focused practice session by choosing an event and training emphasis. Add, remove, and reorder drills, then copy your session plan to take it to the pool.</p>
+<div class="layout">
+<section class="panel">
+<p class="eyebrow">01 / SESSION SETTINGS</p>
+<label for="event">Event focus</label>
+<select id="event"><option>1-meter springboard</option><option>3-meter springboard</option><option>Platform</option><option>General dryland</option></select>
+<label for="focus">Today's emphasis</label>
+<select id="focus"><option value="technique">Technique &amp; consistency</option><option value="confidence">Confidence &amp; competition prep</option><option value="power">Power &amp; takeoff</option><option value="mobility">Mobility &amp; body control</option></select>
+<label for="minutes">Available practice time (minutes)</label>
+<input id="minutes" type="number" min="20" max="180" step="5" value="90">
+<div class="button-row"><button id="generate">Generate session</button><button class="secondary" id="reset">Reset</button></div>
+<div class="tip" id="tip">Coach's note: choose one technical priority for the day. A focused session beats a long list of unfocused repetitions.</div>
+</section>
+<section class="panel">
+<div class="session-head"><h2>Your practice plan</h2><span class="pill" id="total">90 MIN</span></div>
+<div id="drills" aria-live="polite"></div>
+<div class="button-row"><button class="secondary" id="add">+ Add drill</button><button id="copy">Copy session</button></div>
+<p id="status" role="status" style="color:#52745f;font-size:.85rem"></p>
+</section>
+</div>
+</main>
+<footer>Practice planner for educational use. Follow your coach's programming and safety guidance.</footer>
+<script>
+const library={
+ technique:[["Warm-up & mobility",10,"Prepare shoulders, hips, ankles, and spine."],["Approach and hurdle work",15,"Build a repeatable rhythm without rushing."],["Takeoff mechanics",20,"Focus on posture, timing, and controlled lift."],["Skill progressions",25,"Break the target dive into coach-approved pieces."],["Video review & notes",10,"Choose one adjustment for the next session."],["Cool-down",10,"Recover and record how the session felt."]],
+ confidence:[["Dynamic warm-up",10,"Arrive focused and physically prepared."],["Visualization routine",10,"Rehearse cues and a calm competition routine."],["Consistent entry drills",20,"Prioritize control and repeatability."],["Competition-style set",30,"Use a deliberate routine between attempts."],["Reset practice",10,"Practice responding constructively to mistakes."],["Cool-down & reflection",10,"Write down one success and one next step."]],
+ power:[["Dynamic warm-up",10,"Prepare for explosive movement."],["Mobility activation",10,"Open the range needed for strong positions."],["Takeoff power progression",20,"Use coach-approved jumps and board progressions."],["Core and body-line work",20,"Build control through the full movement."],["Approach rhythm",20,"Connect speed, timing, and balance."],["Cool-down",10,"Finish with recovery and notes."]],
+ mobility:[["Easy cardio warm-up",8,"Raise body temperature gradually."],["Shoulder mobility",12,"Move with control through comfortable ranges."],["Hip and ankle mobility",15,"Focus on quality rather than forcing range."],["Body-line conditioning",20,"Practice tight, controlled positions."],["Balance and awareness",20,"Use safe, low-impact control exercises."],["Cool-down",15,"Breathe, recover, and record progress."]]
+};
+let current=[];
+const drills=document.getElementById('drills');
+function render(){
+ drills.innerHTML='';
+ if(!current.length){drills.innerHTML='<div class="empty">Your session is clear.<br>Generate a plan to get started.</div>';}
+ current.forEach((d,i)=>{
+  const el=document.createElement('div');el.className='drill';
+  el.innerHTML=`<span class="number">${i+1}</span><div><strong>${escapeHTML(d[0])}</strong><small>${escapeHTML(d[2])}</small></div><div><strong>${d[1]}m</strong><button class="remove" aria-label="Remove ${escapeHTML(d[0])}" data-remove="${i}">×</button></div>`;
+  drills.appendChild(el);
+ });
+ document.getElementById('total').textContent=current.reduce((s,d)=>s+d[1],0)+' MIN';
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function generate(){
+ const focus=document.getElementById('focus').value;const mins=Math.max(20,Math.min(180,Number(document.getElementById('minutes').value)||90));
+ current=library[focus].map(x=>[...x]);
+ let base=current.reduce((s,d)=>s+d[1],0);
+ if(mins!==base){let scale=mins/base;current.forEach(d=>d[1]=Math.max(5,Math.round(d[1]*scale/5)*5));}
+ document.getElementById('tip').textContent='Session idea: '+document.getElementById('event').value+'. Adjust every drill with your coach so it matches your current skills and training plan.';
+ document.getElementById('status').textContent='New session generated. Customize it below.';
+ render();
+}
+document.getElementById('generate').addEventListener('click',generate);
+document.getElementById('reset').addEventListener('click',()=>{current=[];document.getElementById('status').textContent='Session cleared.';render();});
+document.getElementById('add').addEventListener('click',()=>{const name=prompt('Name this drill:');if(name&&name.trim()){current.push([name.trim(),10,'Custom drill. Add coach-approved details to your notes.']);render();document.getElementById('status').textContent='Custom drill added.';}});
+drills.addEventListener('click',e=>{const b=e.target.closest('[data-remove]');if(b){current.splice(Number(b.dataset.remove),1);render();}});
+document.getElementById('copy').addEventListener('click',async()=>{
+ const title=document.getElementById('event').value+' · '+document.getElementById('focus').selectedOptions[0].text;
+ const content=title+'\nTotal: '+current.reduce((s,d)=>s+d[1],0)+' minutes\n\n'+current.map((d,i)=>(i+1)+'. '+d[0]+' ('+d[1]+' min)\n   '+d[2]).join('\n');
+ try{await navigator.clipboard.writeText(content);document.getElementById('status').textContent='Session copied to clipboard!';}
+ catch(err){document.getElementById('status').textContent='Clipboard access was blocked by this browser. You can still use the plan displayed above.';}
+});
+generate();
+</script>
+</body>
+</html>
